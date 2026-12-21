@@ -1,7 +1,8 @@
 Command Line Image Editor - test results
-Generated: 2026-12-21 10:23 UTC
+Generated: 2026-12-21 10:28 UTC
 
-JDK: javac 17.0.21.1
+Build: javac --release 8 (JDK 17 toolchain), so the code compiles for Java 8 and newer
+JDK used: javac 17.0.21.1
 
 ================ automated test suite (tests/ImageEditorTest.java) ================
 Image editor tests
