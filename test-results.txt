@@ -1,0 +1,238 @@
+Command Line Image Editor - test results
+Generated: 2026-12-21 10:23 UTC
+
+JDK: javac 17.0.21.1
+
+================ automated test suite (tests/ImageEditorTest.java) ================
+Image editor tests
+------------------
+PASS  grayscale: red (255,0,0) becomes (85,85,85)
+PASS  grayscale: size unchanged
+PASS  grayscale: white stays white
+PASS  grayscale: black stays black
+PASS  grayscale: (30,60,90) averages to 60
+PASS  rotate clockwise: width and height swap
+PASS  rotate clockwise: source (0,0) lands at (1,0)
+PASS  rotate clockwise: source (2,1) lands at (0,2)
+PASS  rotate anticlockwise: width and height swap
+PASS  rotate anticlockwise: source (0,0) lands at (0,2)
+PASS  rotate: clockwise then anticlockwise is the original
+PASS  rotate: four clockwise turns is the original
+PASS  brightness: +40 adds to each channel
+PASS  brightness: 240 + 50 clamps to 255
+PASS  brightness: clamps at 0
+PASS  brightness: negative values subtract
+PASS  invert: 16/32/48 become 239/223/207
+PASS  invert: twice gives the original
+PASS  blur: a flat image stays flat
+PASS  blur: corner divides by 4 (255 / 4 = 63)
+PASS  blur: edge divides by 6 (255 / 6 = 42)
+PASS  blur: interior divides by 9 (255 / 9 = 28)
+PASS  blur: far pixel untouched
+PASS  blur: the centre pixel itself is diluted
+PASS  blur: a neighbour picks up some white
+PASS  blur: two pixels away is untouched
+PASS  blur: size unchanged
+PASS  crop: dimensions are the requested rectangle
+PASS  crop: top-left pixel is source (1,1)
+PASS  crop: bottom-right pixel is source (2,2)
+PASS  crop: the whole image is allowed
+PASS  boundary: size unchanged
+PASS  boundary: flat black area stays black
+PASS  boundary: the edge pixel becomes white
+PASS  boundary: the white side of the edge stays black
+PASS  boundary: edge is one pixel wide
+PASS  boundary: a flat image has no edges
+PASS  boundary: last row and column are handled
+PASS  invert colours: red becomes cyan
+PASS  invert colours: same arithmetic as invert
+PASS  warm film: +40 red, +10 green, -20 blue
+PASS  warm film: clamps at 255 and 0
+PASS  sepia: output is in range
+PASS  sepia: warm tone, red above blue
+PASS  amber nocturne: size unchanged
+PASS  amber nocturne: vignette darkens the corner
+PASS  amber nocturne: output is in range
+PASS  flip horizontal: left and right swap
+PASS  flip horizontal: twice is the original
+PASS  flip vertical: top and bottom swap
+PASS  flip vertical: twice is the original
+PASS  edge case: every operation survives a 1 x 1 image
+PASS  edge case: an all-black image inverts to white
+PASS  edge case: an all-white image inverts to black
+PASS  edge case: an all-white image has no boundaries
+PASS  edge case: four chained edits keep the size and stay in range
+PASS  edge case: chained result matches the arithmetic
+PASS  io: a JPEG loads at the right size
+PASS  io: a PNG is written
+PASS  io: the PNG round trip is lossless
+PASS  io: a missing file does not exist
+PASS  io: a text file is not an image
+PASS  io: a fake .jpg is rejected by ImageIO
+------------------
+Passed: 63   Failed: 0
+
+================ eight scenarios + error cases (test-scenarios.sh) ================
+
+--- test-images/output/01-square-grayscale.log
+Loaded "square-600.png" (600 x 600 pixels).
+Choose an option (1-14): Grayscale applied in 102 ms. Image is now 600 x 600 pixels. Choose 12 to save it.
+Choose an option (1-14): Save as (press Enter for output/square-600_edit1.png): Saved to "test-images/output/square-grayscale.png" (10 KB).
+Choose an option (1-14): Bye.
+
+--- test-images/output/02-square-rotate.log
+Loaded "square-600.png" (600 x 600 pixels).
+Choose an option (1-14): Rotated 90 degrees clockwise in 72 ms. Image is now 600 x 600 pixels. Choose 12 to save it.
+Choose an option (1-14): Save as (press Enter for output/square-600_edit1.png): Saved to "test-images/output/square-rotate-cw.png" (10 KB).
+Choose an option (1-14): Bye.
+
+--- test-images/output/03-square-rotate-ccw.log
+Loaded "square-600.png" (600 x 600 pixels).
+Choose an option (1-14): Rotated 90 degrees anticlockwise in 61 ms. Image is now 600 x 600 pixels. Choose 12 to save it.
+Choose an option (1-14): Save as (press Enter for output/square-600_edit1.png): Saved to "test-images/output/square-rotate-ccw.png" (11 KB).
+Choose an option (1-14): Bye.
+
+--- test-images/output/04-square-brightness.log
+Loaded "square-600.png" (600 x 600 pixels).
+Choose an option (1-14): Brightness value (-255 to 255, positive is brighter): Brightness +45 applied in 112 ms. Image is now 600 x 600 pixels. Choose 12 to save it.
+Choose an option (1-14): Save as (press Enter for output/square-600_edit1.png): Saved to "test-images/output/square-brightness.png" (10 KB).
+Choose an option (1-14): Bye.
+
+--- test-images/output/05-square-invert.log
+Loaded "square-600.png" (600 x 600 pixels).
+Choose an option (1-14): Image inverted in 98 ms. Image is now 600 x 600 pixels. Choose 12 to save it.
+Choose an option (1-14): Save as (press Enter for output/square-600_edit1.png): Saved to "test-images/output/square-invert.png" (11 KB).
+Choose an option (1-14): Bye.
+
+--- test-images/output/06-square-blur.log
+Loaded "square-600.png" (600 x 600 pixels).
+Choose an option (1-14): Blur applied in 169 ms. Image is now 600 x 600 pixels. Choose 12 to save it.
+Choose an option (1-14): Save as (press Enter for output/square-600_edit1.png): Saved to "test-images/output/square-blur.png" (7 KB).
+Choose an option (1-14): Bye.
+
+--- test-images/output/07-square-crop.log
+Loaded "square-600.png" (600 x 600 pixels).
+Left edge x: Top edge y: Crop width (1 to 450): Crop height (1 to 450): Cropped to 300 x 300 at (150, 150) in 57 ms. Image is now 300 x 300 pixels. Choose 12 to save it.
+Choose an option (1-14): Save as (press Enter for output/square-600_edit1.png): Saved to "test-images/output/square-crop.png" (2 KB).
+Choose an option (1-14): Bye.
+
+--- test-images/output/08-square-boundary.log
+Loaded "square-600.png" (600 x 600 pixels).
+Choose an option (1-14): Edge threshold (0 to 255, lower finds more edges): Boundary detection applied with threshold 40 in 91 ms. Image is now 600 x 600 pixels. Choose 12 to save it.
+Choose an option (1-14): Save as (press Enter for output/square-600_edit1.png): Saved to "test-images/output/square-boundary.png" (8 KB).
+Choose an option (1-14): Bye.
+
+--- test-images/output/09-square-invert-colours.log
+Loaded "square-600.png" (600 x 600 pixels).
+Choose an option (1-14): Colours inverted in 94 ms. Image is now 600 x 600 pixels. Choose 12 to save it.
+Choose an option (1-14): Save as (press Enter for output/square-600_edit1.png): Saved to "test-images/output/square-invert-colours.png" (11 KB).
+Choose an option (1-14): Bye.
+
+--- test-images/output/10-square-custom-warm.log
+Loaded "square-600.png" (600 x 600 pixels).
+Filter: Warm film applied in 102 ms. Image is now 600 x 600 pixels. Choose 12 to save it.
+Choose an option (1-14): Save as (press Enter for output/square-600_edit1.png): Saved to "test-images/output/square-custom-warm.png" (10 KB).
+Choose an option (1-14): Bye.
+
+--- test-images/output/11-square-custom-sepia.log
+Loaded "square-600.png" (600 x 600 pixels).
+Filter: Sepia applied in 134 ms. Image is now 600 x 600 pixels. Choose 12 to save it.
+Choose an option (1-14): Save as (press Enter for output/square-600_edit1.png): Saved to "test-images/output/square-custom-sepia.png" (10 KB).
+Choose an option (1-14): Bye.
+
+--- test-images/output/12-square-custom-nocturne.log
+Loaded "square-600.png" (600 x 600 pixels).
+Filter: Amber Nocturne applied in 150 ms. Image is now 600 x 600 pixels. Choose 12 to save it.
+Choose an option (1-14): Save as (press Enter for output/square-600_edit1.png): Saved to "test-images/output/square-custom-nocturne.png" (62 KB).
+Choose an option (1-14): Bye.
+
+--- test-images/output/13-square-flip.log
+Loaded "square-600.png" (600 x 600 pixels).
+Choose an option (1-14): Flipped horizontally in 79 ms. Image is now 600 x 600 pixels. Choose 12 to save it.
+Choose an option (1-14): Flipped vertically in 34 ms. Image is now 600 x 600 pixels. Choose 12 to save it.
+Choose an option (1-14): Save as (press Enter for output/square-600_edit1.png): Saved to "test-images/output/square-flip-both.png" (11 KB).
+Choose an option (1-14): Bye.
+
+--- test-images/output/20-rect-grayscale.log
+Loaded "rectangle-800x600.jpg" (800 x 600 pixels).
+Choose an option (1-14): Grayscale applied in 90 ms. Image is now 800 x 600 pixels. Choose 12 to save it.
+Choose an option (1-14): Save as (press Enter for output/rectangle-800x600_edit1.png): Saved to "test-images/output/rect-grayscale.png" (188 KB).
+Choose an option (1-14): Bye.
+
+--- test-images/output/21-rect-rotate.log
+Loaded "rectangle-800x600.jpg" (800 x 600 pixels).
+Choose an option (1-14): Rotated 90 degrees clockwise in 87 ms. Image is now 600 x 800 pixels. Choose 12 to save it.
+Choose an option (1-14): Save as (press Enter for output/rectangle-800x600_edit1.png): Saved to "test-images/output/rect-rotate.png" (457 KB).
+Choose an option (1-14): Bye.
+
+--- test-images/output/30-onepixel.log
+Loaded "one-pixel.png" (1 x 1 pixels).
+Choose an option (1-14): Grayscale applied in 1 ms. Image is now 1 x 1 pixels. Choose 12 to save it.
+Choose an option (1-14): Blur applied in 0 ms. Image is now 1 x 1 pixels. Choose 12 to save it.
+Choose an option (1-14): Edge threshold (0 to 255, lower finds more edges): Boundary detection applied with threshold 0 in 0 ms. Image is now 1 x 1 pixels. Choose 12 to save it.
+Choose an option (1-14): Image inverted in 0 ms. Image is now 1 x 1 pixels. Choose 12 to save it.
+Choose an option (1-14): Save as (press Enter for output/one-pixel_edit1.png): Saved to "test-images/output/onepixel-edits.png" (1 KB).
+Choose an option (1-14): Bye.
+
+--- test-images/output/40-black.log
+Loaded "black-400x300.png" (400 x 300 pixels).
+Choose an option (1-14): Image inverted in 58 ms. Image is now 400 x 300 pixels. Choose 12 to save it.
+Choose an option (1-14): Edge threshold (0 to 255, lower finds more edges): Boundary detection applied with threshold 20 in 52 ms. Image is now 400 x 300 pixels. Choose 12 to save it.
+Choose an option (1-14): Save as (press Enter for output/black-400x300_edit1.png): Saved to "test-images/output/black-invert-boundary.png" (1 KB).
+Choose an option (1-14): Bye.
+
+--- test-images/output/50-white.log
+Loaded "white-400x300.png" (400 x 300 pixels).
+Choose an option (1-14): Image inverted in 74 ms. Image is now 400 x 300 pixels. Choose 12 to save it.
+Choose an option (1-14): Brightness value (-255 to 255, positive is brighter): Brightness -100 applied in 27 ms. Image is now 400 x 300 pixels. Choose 12 to save it.
+Choose an option (1-14): Save as (press Enter for output/white-400x300_edit1.png): Saved to "test-images/output/white-invert-dark.png" (1 KB).
+Choose an option (1-14): Bye.
+
+--- test-images/output/60-large-blur.log
+Loaded "large-2400x1600.jpg" (2400 x 1600 pixels).
+Choose an option (1-14): Blur applied in 851 ms. Image is now 2400 x 1600 pixels. Choose 12 to save it.
+Choose an option (1-14): Save as (press Enter for output/large-2400x1600_edit1.png): Saved to "test-images/output/large-blur.jpg" (337 KB).
+Choose an option (1-14): Bye.
+
+--- test-images/output/61-large-boundary.log
+Loaded "large-2400x1600.jpg" (2400 x 1600 pixels).
+Choose an option (1-14): Edge threshold (0 to 255, lower finds more edges): Boundary detection applied with threshold 40 in 221 ms. Image is now 2400 x 1600 pixels. Choose 12 to save it.
+Choose an option (1-14): Save as (press Enter for output/large-2400x1600_edit1.png): Saved to "test-images/output/large-boundary.png" (79 KB).
+Choose an option (1-14): Bye.
+
+--- test-images/output/70-invalid-path.log
+Error: there is no file at "test-images/input/does-not-exist.jpg". Check the path and try again.
+
+--- test-images/output/80-photo-chain.log
+Loaded "photo.jpg" (1200 x 800 pixels).
+Choose an option (1-14): Grayscale applied in 118 ms. Image is now 1200 x 800 pixels. Choose 12 to save it.
+Choose an option (1-14): Brightness value (-255 to 255, positive is brighter): Brightness +20 applied in 74 ms. Image is now 1200 x 800 pixels. Choose 12 to save it.
+Choose an option (1-14): Blur applied in 266 ms. Image is now 1200 x 800 pixels. Choose 12 to save it.
+Left edge x: Top edge y: Crop width (1 to 1120): Crop height (1 to 740): Cropped to 900 x 600 at (80, 60) in 77 ms. Image is now 900 x 600 pixels. Choose 12 to save it.
+Filter: Amber Nocturne applied in 69 ms. Image is now 900 x 600 pixels. Choose 12 to save it.
+Choose an option (1-14): Save as (press Enter for output/photo_edit1.png): Saved to "test-images/output/photo-chain.png" (341 KB).
+Choose an option (1-14): Bye.
+
+--- test-images/output/90-unsupported-format.log
+Error: unsupported image format for "notes.txt". Supported formats: jpg, jpeg, png, bmp, gif, tif, tiff.
+
+--- test-images/output/91-non-numeric-and-out-of-range.log
+Loaded "square-600.png" (600 x 600 pixels).
+Choose an option (1-14): Error: "hello" is not a number. Enter a number from 1 to 14.
+Choose an option (1-14): Error: 99 is not on the menu. Enter a number from 1 to 14.
+Choose an option (1-14): Brightness value (-255 to 255, positive is brighter): Error: 400 is outside -255 to 255. Try again.
+Brightness value (-255 to 255, positive is brighter): Brightness +40 applied in 115 ms. Image is now 600 x 600 pixels. Choose 12 to save it.
+Choose an option (1-14): You have unsaved edits. Save before exiting? (y/n): Bye.
+
+--- test-images/output/92-invalid-crop.log
+Loaded "square-600.png" (600 x 600 pixels).
+Left edge x: Top edge y: Crop width (1 to 100): Error: 400 is outside 1 to 100. Try again.
+Crop width (1 to 100): Error: 300 is outside 1 to 100. Try again.
+Crop width (1 to 100): Crop height (1 to 300): Cropped to 100 x 100 at (500, 300) in 42 ms. Image is now 100 x 100 pixels. Choose 12 to save it.
+Choose an option (1-14): You have unsaved edits. Save before exiting? (y/n): Bye.
+
+--- test-images/output/93-save-failure.log
+Loaded "square-600.png" (600 x 600 pixels).
+Choose an option (1-14): Grayscale applied in 98 ms. Image is now 600 x 600 pixels. Choose 12 to save it.
+Choose an option (1-14): Save as (press Enter for output/square-600_edit1.png): Error: could not create the folder "/proc/denied".
+Choose an option (1-14): You have unsaved edits. Save before exiting? (y/n): Bye.
