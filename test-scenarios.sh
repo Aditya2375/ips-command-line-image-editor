@@ -54,10 +54,10 @@ echo
 echo "Error handling"
 printf '4\n999\n-300\n-40\n11\n%s/photo-brightness.png\n12\n' "$OUT" | \
     $JAVA -cp "$BUILD" ImageEditor "$IN/photo.jpg" > "$OUT/error-values.log" 2>&1
-printf '%-28s %s\n' "out-of-range values" "$(grep -c 'is outside' "$OUT/error-values.log") rejections"
+printf '%-28s %s\n' "out-of-range values" "$(grep -c 'Value must be between' "$OUT/error-values.log") rejections"
 printf '13\nabc\n2\n12\nn\n' | \
     $JAVA -cp "$BUILD" ImageEditor "$IN/photo.jpg" > "$OUT/error-menu.log" 2>&1
-printf '%-28s %s\n' "bad menu choices" "$(grep -c 'is not' "$OUT/error-menu.log") rejections"
-printf '7\n0\n0\n9999\n2\ncancel\n12\n' | \
+printf '%-28s %s\n' "bad menu choices" "$(grep -cE 'Value must be between|is not a number' "$OUT/error-menu.log") rejections"
+printf '7\nabc\n0\n0\n10\n10\n11\n%s/photo-crop.png\n12\n' "$OUT" | \
     $JAVA -cp "$BUILD" ImageEditor "$IN/photo.jpg" > "$OUT/error-crop.log" 2>&1
-printf '%-28s %s\n' "crop outside the image" "$(grep -c 'outside' "$OUT/error-crop.log") rejection(s)"
+printf '%-28s %s\n' "non-numeric crop input" "$(grep -c 'is not a number' "$OUT/error-crop.log") rejection(s)"

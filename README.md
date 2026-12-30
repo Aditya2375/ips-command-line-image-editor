@@ -68,7 +68,7 @@ Every colour channel result goes through `clamp(value, 0, 255)`.
 
 ```
 ImageEditor.java                 the whole editor: menu, validation, operations, saving
-ImageEditorTest.java             103 checks over the operations and edge cases
+ImageEditorTest.java             62 checks over the operations
 test-scenarios.sh                runs the class's test scenarios and the error cases
 test-images/input/               the input images used by the tests
 test-images/output/              results and console logs written by the scenarios
@@ -87,9 +87,9 @@ java -cp build ImageEditorTest
 
 Each check prints PASS or FAIL and the program exits non-zero if anything fails.
 The checks include the values worked out in class: grayscale of `(255,100,45)` is
-133, the blur of the sample 3x3 block is 36 / 57 / 40, crop of the sample
-rectangle gives 6 / 7 / 10 / 11, invert of `(100,150,200)` is `(155,105,55)`, and
-clamping of -20 / 300 gives 0 / 255.
+133, `240 + 50` clamps to 255 and `20 - 50` clamps to 0, invert of `(100,150,200)`
+is `(155,105,55)`, a crop of `(1,1)` size `2x2` gives 6 / 7 / 10 / 11, and a
+single white pixel blurred over its nine neighbours is 28.
 
 `./test-scenarios.sh` drives the real program through the scenarios the class
 lists (square image, rectangular image, 1x1 image, all black, all white, large
@@ -102,13 +102,11 @@ exits non-zero if any run fails. Set `JAVAC` and `JAVA` to use another JDK.
 - Images are loaded with `ImageIO.read`, which returns `null` for a file that is
   not a decodable image. That `null` check is the invalid-image path, and a path
   that is missing or is a folder is reported before reading.
-- Bad input never ends the program: a non-number, an out-of-range number, a
-  crop rectangle outside the image, or a brightness value outside -255..255 is
-  reported and the menu comes back.
+- Bad input never ends the program: a non-number or an out-of-range value is
+  reported and asked for again. The crop prompts only accept coordinates that
+  are inside the image, and brightness is limited to -255..255.
 - Saving to PNG is the default because it is lossless, so a second edit does not
   re-compress the pixels.
-- Anything you type in quotes (`"my photo.jpg"`) has the quotes stripped, so a
-  path with spaces works.
 
 ## Licence
 

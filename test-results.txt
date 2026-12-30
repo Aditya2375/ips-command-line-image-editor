@@ -1,124 +1,81 @@
 Command Line Image Editor - test results
 JDK: javac 17.0.21.1
-Run: 2026-12-30 21:06 UTC
+Run: 2026-12-30 21:45 UTC
 
-===== ImageEditorTest (103 checks) =====
+===== ImageEditorTest (62 checks) =====
 Grayscale
-PASS  pixel (120,80,200) becomes 133 on every channel
-PASS  red channel equals green channel
-PASS  green channel equals blue channel
-PASS  red becomes 85
-PASS  blue becomes 85
-PASS  different colours can share one gray
+PASS  (255,100,45) becomes 133
+PASS  green is the same
+PASS  blue is the same
+PASS  second pixel is also 60
 Brightness
-PASS  100 + 30
-PASS  150 + 30
-PASS  200 + 30
 PASS  240 + 50 clamps to 255
-PASS  100 + 50 stays 150
-PASS  220 + 50 clamps to 255
+PASS  100 + 50 is 150
+PASS  20 + 50 is 70
 PASS  20 - 50 clamps to 0
-PASS  60 - 50 stays 10
-PASS  100 - 50 stays 50
+PASS  60 - 50 is 10
+PASS  200 - 50 is 150
 PASS  clamp(-30)
 PASS  clamp(150)
 PASS  clamp(290)
 Invert colors
-PASS  255 - 100
-PASS  255 - 150
-PASS  255 - 200
-PASS  inverting twice restores red
-PASS  inverting twice restores green
-PASS  inverting twice restores blue
-PASS  black becomes white
-Rotation
-PASS  clockwise swaps width
-PASS  clockwise swaps height
-PASS  A (0,0) moves to (1,0)
-PASS  C (2,0) moves to (1,2)
-PASS  D (0,1) moves to (0,0)
-PASS  F (2,1) moves to (0,2)
-PASS  anticlockwise swaps width
-PASS  anticlockwise swaps height
-PASS  C (2,0) moves to (0,0)
-PASS  A (0,0) moves to (0,2)
-PASS  F (2,1) moves to (1,0)
-PASS  clockwise then anticlockwise keeps width
-PASS  clockwise then anticlockwise keeps height
-PASS  clockwise then anticlockwise restores A
-PASS  clockwise then anticlockwise restores F
-PASS  two clockwise turns give 180 degrees at (0,0)
-PASS  two clockwise turns give 180 degrees at (2,1)
+PASS  100 becomes 155
+PASS  150 becomes 105
+PASS  200 becomes 55
+PASS  inverting twice gives the colour back
+Rotate
+PASS  clockwise swaps the sides
+PASS  top left goes to top right
+PASS  top right goes to bottom right
+PASS  anti-clockwise swaps the sides
+PASS  top left goes to bottom left
+PASS  top right goes to top left
+PASS  clockwise then anti-clockwise is the original
 Flip
-PASS  horizontal flip keeps width
-PASS  horizontal flip keeps height
-PASS  left column becomes right column
-PASS  right column becomes left column
-PASS  horizontal flip keeps the row
-PASS  vertical flip keeps the top row on the bottom
-PASS  vertical flip keeps the bottom row on the top
-PASS  vertical flip keeps the column
-PASS  flip is not invert colours: red
-PASS  flip is not invert colours: blue
+PASS  horizontal flip keeps the width
+PASS  left column moves to the right
+PASS  right column moves to the left
+PASS  vertical flip keeps the height
+PASS  top row moves to the bottom
+PASS  bottom row moves to the top
+PASS  flipping twice is the original
 Blur
-PASS  centre 250 among eight 10s becomes 36
-PASS  corner divides by 4 valid pixels
-PASS  edge divides by 6 valid pixels
-PASS  3x3 window 520/9 becomes 57
-PASS  reads the source, not the edited row (40)
-PASS  reads the source, not the edited row (50)
-PASS  blur of a 1x1 image is the pixel itself
+PASS  one flat colour stays that colour
+PASS  255 spread over 9 pixels is 28
+PASS  its neighbour gets the same average
+PASS  a corner far from it stays black
+PASS  the other corner stays black
 Boundary detection
-PASS  the last pixel before the change is white
-PASS  the first dark pixel has no right difference
-PASS  flat area stays black
-PASS  right side stays black
-PASS  last column has no right neighbour
-PASS  uniform image has no boundaries
-PASS  1x1 image has no neighbour to compare
-PASS  a threshold above every difference finds nothing
+PASS  the step up is an edge
+PASS  inside the flat part is not
+PASS  the step down is an edge
+PASS  the last pixel has no right neighbour
+PASS  a flat image has no edges
 Crop
-PASS  crop width
-PASS  crop height
-PASS  original (1,1) becomes new (0,0)
-PASS  original (2,1) becomes new (1,0)
-PASS  original (1,2) becomes new (0,1)
-PASS  original (2,2) becomes new (1,1)
-PASS  negative x is rejected
-PASS  zero width is rejected
-PASS  zero height is rejected
-PASS  a rectangle past the right edge is rejected
-PASS  a rectangle past the bottom edge is rejected
-PASS  the whole image is a valid crop
-PASS  an invalid crop returns null
+PASS  width of the crop
+PASS  height of the crop
+PASS  (1,1) of the original is 6
+PASS  (2,1) of the original is 7
+PASS  (1,2) of the original is 10
+PASS  (2,2) of the original is 11
 Custom filters
 PASS  red filter keeps red
-PASS  red filter removes green
-PASS  red filter removes blue
-PASS  warm red +40
-PASS  warm green +10
-PASS  warm blue -20
-PASS  cool red -20
-PASS  cool green unchanged
-PASS  cool blue +40
-PASS  average 150 becomes white
-PASS  average 60 becomes black
-PASS  warm filter clamps red at 255
-PASS  warm filter clamps blue at 0
-Edge cases
-PASS  1x1 grayscale keeps one pixel
-PASS  1x1 rotate keeps one pixel
-PASS  1x1 blur keeps the colour
-PASS  all black stays black in grayscale
-PASS  all white inverts to black
-PASS  400x300 blur and rotate finish under 2 seconds
-Save and load
-PASS  PNG write succeeds
-PASS  PNG reads back with the same width
-PASS  PNG reads back with the same colour
-PASS  a non-image file reads as null
+PASS  red filter drops green
+PASS  red filter drops blue
+PASS  warm red + 40
+PASS  warm green + 10
+PASS  warm blue - 20
+PASS  warm red stops at 255
+PASS  warm blue stops at 0
+PASS  cool red - 20
+PASS  cool green stays
+PASS  cool blue + 40
+PASS  cool red stops at 0
+PASS  cool blue stops at 255
+PASS  127 is black
+PASS  128 is white
 
-Passed: 103, Failed: 0
+Passed: 62, Failed: 0
 
 ===== test-scenarios.sh =====
 Eight scenarios from the class
@@ -146,4 +103,4 @@ filter-threshold             exit 0  Choose an option (1-12): Bye.
 Error handling
 out-of-range values          2 rejections
 bad menu choices             2 rejections
-crop outside the image       1 rejection(s)
+non-numeric crop input       1 rejection(s)

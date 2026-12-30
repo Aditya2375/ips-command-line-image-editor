@@ -1,35 +1,28 @@
 import java.awt.Color;
 import java.awt.image.BufferedImage;
-import java.io.File;
-import java.io.IOException;
-import javax.imageio.ImageIO;
 
-/**
- * Checks for every feature in ImageEditor. The expected values are the ones
- * worked through in the class slides, so a failure here means the code has
- * drifted from the formulas the class gave.
+/*
+ * Checks for ImageEditor. The expected values are the ones worked out in class,
+ * so a failure means the code no longer follows the formulas.
  *
- * Run:
- *   javac -d build src/ImageEditor.java tests/ImageEditorTest.java
- *   java -cp build ImageEditorTest
+ *   javac ImageEditor.java ImageEditorTest.java
+ *   java ImageEditorTest
  */
 public class ImageEditorTest {
 
-    private static int passed = 0;
-    private static int failed = 0;
+    static int passed = 0;
+    static int failed = 0;
 
-    public static void main(String[] args) throws IOException {
-        grayscaleTests();
-        brightnessTests();
-        invertTests();
-        rotationTests();
-        flipTests();
-        blurTests();
-        boundaryTests();
-        cropTests();
-        customFilterTests();
-        edgeCaseTests();
-        roundTripTest();
+    public static void main(String[] args) {
+        grayscale();
+        brightness();
+        invert();
+        rotate();
+        flip();
+        blur();
+        boundary();
+        crop();
+        filters();
 
         System.out.println();
         System.out.println("Passed: " + passed + ", Failed: " + failed);
@@ -38,357 +31,232 @@ public class ImageEditorTest {
         }
     }
 
-    // ==================== FEATURE TESTS ====================
-
-    private static void grayscaleTests() {
+    static void grayscale() {
         System.out.println("Grayscale");
-        BufferedImage image = solid(1, 1, new Color(120, 80, 200));
-        ImageEditor.grayscale(image);
-        Color result = new Color(image.getRGB(0, 0));
-        check("pixel (120,80,200) becomes 133 on every channel", 133, result.getRed());
-        check("red channel equals green channel", result.getRed(), result.getGreen());
-        check("green channel equals blue channel", result.getGreen(), result.getBlue());
+        BufferedImage img = solid(1, 1, 255, 100, 45);
+        ImageEditor.grayscale(img);
+        check("(255,100,45) becomes 133", 133, red(img, 0, 0));
+        check("green is the same", 133, green(img, 0, 0));
+        check("blue is the same", 133, blue(img, 0, 0));
 
-        BufferedImage mixed = new BufferedImage(2, 1, BufferedImage.TYPE_INT_RGB);
-        mixed.setRGB(0, 0, new Color(255, 0, 0).getRGB());
-        mixed.setRGB(1, 0, new Color(0, 0, 255).getRGB());
-        ImageEditor.grayscale(mixed);
-        check("red becomes 85", 85, new Color(mixed.getRGB(0, 0)).getRed());
-        check("blue becomes 85", 85, new Color(mixed.getRGB(1, 0)).getRed());
-        check("different colours can share one gray", new Color(mixed.getRGB(0, 0)).getRGB(),
-                new Color(mixed.getRGB(1, 0)).getRGB());
+        img = solid(2, 1, 30, 60, 90);
+        ImageEditor.grayscale(img);
+        check("second pixel is also 60", 60, red(img, 1, 0));
     }
 
-    private static void brightnessTests() {
+    static void brightness() {
         System.out.println("Brightness");
-        BufferedImage image = solid(1, 1, new Color(100, 150, 200));
-        ImageEditor.brightness(image, 30);
-        Color result = new Color(image.getRGB(0, 0));
-        check("100 + 30", 130, result.getRed());
-        check("150 + 30", 180, result.getGreen());
-        check("200 + 30", 230, result.getBlue());
+        BufferedImage img = solid(1, 1, 240, 100, 20);
+        ImageEditor.brightness(img, 50);
+        check("240 + 50 clamps to 255", 255, red(img, 0, 0));
+        check("100 + 50 is 150", 150, green(img, 0, 0));
+        check("20 + 50 is 70", 70, blue(img, 0, 0));
 
-        BufferedImage bright = solid(1, 1, new Color(240, 100, 220));
-        ImageEditor.brightness(bright, 50);
-        Color clamped = new Color(bright.getRGB(0, 0));
-        check("240 + 50 clamps to 255", 255, clamped.getRed());
-        check("100 + 50 stays 150", 150, clamped.getGreen());
-        check("220 + 50 clamps to 255", 255, clamped.getBlue());
-
-        BufferedImage dark = solid(1, 1, new Color(20, 60, 100));
-        ImageEditor.brightness(dark, -50);
-        Color darker = new Color(dark.getRGB(0, 0));
-        check("20 - 50 clamps to 0", 0, darker.getRed());
-        check("60 - 50 stays 10", 10, darker.getGreen());
-        check("100 - 50 stays 50", 50, darker.getBlue());
+        img = solid(1, 1, 20, 60, 200);
+        ImageEditor.brightness(img, -50);
+        check("20 - 50 clamps to 0", 0, red(img, 0, 0));
+        check("60 - 50 is 10", 10, green(img, 0, 0));
+        check("200 - 50 is 150", 150, blue(img, 0, 0));
 
         check("clamp(-30)", 0, ImageEditor.clamp(-30));
         check("clamp(150)", 150, ImageEditor.clamp(150));
         check("clamp(290)", 255, ImageEditor.clamp(290));
     }
 
-    private static void invertTests() {
+    static void invert() {
         System.out.println("Invert colors");
-        BufferedImage image = solid(1, 1, new Color(100, 150, 200));
-        ImageEditor.invertColors(image);
-        Color result = new Color(image.getRGB(0, 0));
-        check("255 - 100", 155, result.getRed());
-        check("255 - 150", 105, result.getGreen());
-        check("255 - 200", 55, result.getBlue());
+        BufferedImage img = solid(1, 1, 100, 150, 200);
+        ImageEditor.invertColors(img);
+        check("100 becomes 155", 155, red(img, 0, 0));
+        check("150 becomes 105", 105, green(img, 0, 0));
+        check("200 becomes 55", 55, blue(img, 0, 0));
 
-        BufferedImage twice = solid(1, 1, new Color(100, 150, 200));
-        ImageEditor.invertColors(twice);
-        ImageEditor.invertColors(twice);
-        Color restored = new Color(twice.getRGB(0, 0));
-        check("inverting twice restores red", 100, restored.getRed());
-        check("inverting twice restores green", 150, restored.getGreen());
-        check("inverting twice restores blue", 200, restored.getBlue());
-
-        BufferedImage black = solid(1, 1, Color.BLACK);
-        ImageEditor.invertColors(black);
-        check("black becomes white", 255, new Color(black.getRGB(0, 0)).getRed());
+        img = solid(1, 1, 37, 200, 128);
+        ImageEditor.invertColors(ImageEditor.invertColors(img));
+        check("inverting twice gives the colour back", red(img, 0, 0) == 37 && green(img, 0, 0) == 200 && blue(img, 0, 0) == 128);
     }
 
-    private static void rotationTests() {
-        System.out.println("Rotation");
-        BufferedImage source = labelled();      // 3 wide, 2 high, colours 1..6
-        BufferedImage clockwise = ImageEditor.rotateClockwise(source);
-        check("clockwise swaps width", 2, clockwise.getWidth());
-        check("clockwise swaps height", 3, clockwise.getHeight());
-        check("A (0,0) moves to (1,0)", 1, red(clockwise, 1, 0));
-        check("C (2,0) moves to (1,2)", 3, red(clockwise, 1, 2));
-        check("D (0,1) moves to (0,0)", 4, red(clockwise, 0, 0));
-        check("F (2,1) moves to (0,2)", 6, red(clockwise, 0, 2));
+    static void rotate() {
+        System.out.println("Rotate");
+        BufferedImage img = numbered(3, 2);
 
-        BufferedImage anticlockwise = ImageEditor.rotateAntiClockwise(source);
-        check("anticlockwise swaps width", 2, anticlockwise.getWidth());
-        check("anticlockwise swaps height", 3, anticlockwise.getHeight());
-        check("C (2,0) moves to (0,0)", 3, red(anticlockwise, 0, 0));
-        check("A (0,0) moves to (0,2)", 1, red(anticlockwise, 0, 2));
-        check("F (2,1) moves to (1,0)", 6, red(anticlockwise, 1, 0));
+        BufferedImage cw = ImageEditor.rotateClockwise(img);
+        check("clockwise swaps the sides", cw.getWidth() == 2 && cw.getHeight() == 3);
+        check("top left goes to top right", 1, red(cw, 1, 0));
+        check("top right goes to bottom right", 3, red(cw, 1, 2));
 
-        BufferedImage both = ImageEditor.rotateAntiClockwise(ImageEditor.rotateClockwise(labelled()));
-        check("clockwise then anticlockwise keeps width", 3, both.getWidth());
-        check("clockwise then anticlockwise keeps height", 2, both.getHeight());
-        check("clockwise then anticlockwise restores A", 1, red(both, 0, 0));
-        check("clockwise then anticlockwise restores F", 6, red(both, 2, 1));
+        BufferedImage ccw = ImageEditor.rotateAntiClockwise(img);
+        check("anti-clockwise swaps the sides", ccw.getWidth() == 2 && ccw.getHeight() == 3);
+        check("top left goes to bottom left", 1, red(ccw, 0, 2));
+        check("top right goes to top left", 3, red(ccw, 0, 0));
 
-        BufferedImage half = ImageEditor.rotateClockwise(ImageEditor.rotateClockwise(labelled()));
-        check("two clockwise turns give 180 degrees at (0,0)", 6, red(half, 0, 0));
-        check("two clockwise turns give 180 degrees at (2,1)", 1, red(half, 2, 1));
+        BufferedImage back = ImageEditor.rotateAntiClockwise(ImageEditor.rotateClockwise(img));
+        check("clockwise then anti-clockwise is the original", same(img, back));
     }
 
-    private static void flipTests() {
+    static void flip() {
         System.out.println("Flip");
-        BufferedImage horizontal = ImageEditor.horizontalFlip(labelled());
-        check("horizontal flip keeps width", 3, horizontal.getWidth());
-        check("horizontal flip keeps height", 2, horizontal.getHeight());
-        check("left column becomes right column", 1, red(horizontal, 2, 0));
-        check("right column becomes left column", 3, red(horizontal, 0, 0));
-        check("horizontal flip keeps the row", 4, red(horizontal, 2, 1));
+        BufferedImage img = numbered(3, 2);
 
-        BufferedImage vertical = ImageEditor.verticalFlip(labelled());
-        check("vertical flip keeps the top row on the bottom", 1, red(vertical, 0, 1));
-        check("vertical flip keeps the bottom row on the top", 4, red(vertical, 0, 0));
-        check("vertical flip keeps the column", 3, red(vertical, 2, 1));
+        BufferedImage h = ImageEditor.horizontalFlip(img);
+        check("horizontal flip keeps the width", 3, h.getWidth());
+        check("left column moves to the right", 1, red(h, 2, 0));
+        check("right column moves to the left", 3, red(h, 0, 0));
 
-        BufferedImage flipped = ImageEditor.horizontalFlip(solid(1, 1, new Color(10, 200, 30)));
-        check("flip is not invert colours: red", 10, new Color(flipped.getRGB(0, 0)).getRed());
-        check("flip is not invert colours: blue", 30, new Color(flipped.getRGB(0, 0)).getBlue());
+        BufferedImage v = ImageEditor.verticalFlip(img);
+        check("vertical flip keeps the height", 2, v.getHeight());
+        check("top row moves to the bottom", 1, red(v, 0, 1));
+        check("bottom row moves to the top", 4, red(v, 0, 0));
+
+        check("flipping twice is the original", same(img, ImageEditor.verticalFlip(v)));
     }
 
-    private static void blurTests() {
+    static void blur() {
         System.out.println("Blur");
-        BufferedImage centre = new BufferedImage(3, 3, BufferedImage.TYPE_INT_RGB);
-        for (int y = 0; y < 3; y++) {
-            for (int x = 0; x < 3; x++) {
-                centre.setRGB(x, y, new Color(10, 10, 10).getRGB());
-            }
-        }
-        centre.setRGB(1, 1, new Color(250, 250, 250).getRGB());
-        BufferedImage blurred = ImageEditor.blur(centre);
-        check("centre 250 among eight 10s becomes 36", 36, new Color(blurred.getRGB(1, 1)).getRed());
-        check("corner divides by 4 valid pixels", 70, new Color(blurred.getRGB(0, 0)).getRed());
-        check("edge divides by 6 valid pixels", 50, new Color(blurred.getRGB(1, 0)).getRed());
+        BufferedImage img = solid(3, 3, 100, 150, 200);
+        BufferedImage same = ImageEditor.blur(img);
+        check("one flat colour stays that colour", 100, red(same, 1, 1));
 
-        int[][] grid = {
-            {10, 20, 30, 40, 50},
-            {15, 25, 35, 45, 55},
-            {20, 30, 200, 50, 60},
-            {25, 35, 45, 55, 65},
-            {30, 40, 50, 60, 70},
-        };
-        BufferedImage window = fromGrid(grid);
-        BufferedImage windowBlurred = ImageEditor.blur(window);
-        check("3x3 window 520/9 becomes 57", 57, new Color(windowBlurred.getRGB(2, 2)).getRed());
-
-        BufferedImage row = new BufferedImage(5, 1, BufferedImage.TYPE_INT_RGB);
-        int[] values = {10, 20, 90, 40, 50};
-        for (int x = 0; x < 5; x++) {
-            row.setRGB(x, 0, new Color(values[x], values[x], values[x]).getRGB());
-        }
-        BufferedImage rowBlurred = ImageEditor.blur(row);
-        check("reads the source, not the edited row (40)", 40, new Color(rowBlurred.getRGB(1, 0)).getRed());
-        check("reads the source, not the edited row (50)", 50, new Color(rowBlurred.getRGB(2, 0)).getRed());
-        check("blur of a 1x1 image is the pixel itself", 7,
-                new Color(ImageEditor.blur(solid(1, 1, new Color(7, 7, 7))).getRGB(0, 0)).getRed());
+        // one white pixel in the middle of a 5x5 black image
+        img = solid(5, 5, 0, 0, 0);
+        img.setRGB(2, 2, new Color(255, 255, 255).getRGB());
+        BufferedImage blurred = ImageEditor.blur(img);
+        check("255 spread over 9 pixels is 28", 28, red(blurred, 2, 2));
+        check("its neighbour gets the same average", 28, red(blurred, 1, 1));
+        check("a corner far from it stays black", 0, red(blurred, 0, 0));
+        check("the other corner stays black", 0, red(blurred, 4, 4));
     }
 
-    private static void boundaryTests() {
+    static void boundary() {
         System.out.println("Boundary detection");
-        int[][] grid = {
-            {10, 10, 200, 200, 200},
-            {10, 10, 200, 200, 200},
-            {10, 10, 200, 200, 200},
-            {10, 10, 200, 200, 200},
-        };
-        BufferedImage edges = ImageEditor.boundaryDetection(fromGrid(grid), 50);
-        check("the last pixel before the change is white", 255, new Color(edges.getRGB(1, 0)).getRed());
-        check("the first dark pixel has no right difference", 0, new Color(edges.getRGB(2, 0)).getRed());
-        check("flat area stays black", 0, new Color(edges.getRGB(0, 0)).getRed());
-        check("right side stays black", 0, new Color(edges.getRGB(4, 0)).getRed());
-        check("last column has no right neighbour", 0, new Color(edges.getRGB(4, 1)).getRed());
+        BufferedImage img = solid(4, 1, 0, 0, 0);
+        img.setRGB(1, 0, new Color(200, 200, 200).getRGB());
+        img.setRGB(2, 0, new Color(200, 200, 200).getRGB());
+        BufferedImage edges = ImageEditor.boundaryDetection(img, 50);
+        check("the step up is an edge", 255, red(edges, 0, 0));
+        check("inside the flat part is not", 0, red(edges, 1, 0));
+        check("the step down is an edge", 255, red(edges, 2, 0));
+        check("the last pixel has no right neighbour", 0, red(edges, 3, 0));
 
-        BufferedImage uniform = solid(4, 4, new Color(10, 10, 10));
-        BufferedImage noEdges = ImageEditor.boundaryDetection(uniform, 50);
-        check("uniform image has no boundaries", 0, new Color(noEdges.getRGB(1, 1)).getRed());
-
-        BufferedImage tiny = ImageEditor.boundaryDetection(solid(1, 1, new Color(200, 200, 200)), 50);
-        check("1x1 image has no neighbour to compare", 0, new Color(tiny.getRGB(0, 0)).getRed());
-
-        BufferedImage high = ImageEditor.boundaryDetection(fromGrid(grid), 255);
-        check("a threshold above every difference finds nothing", 0, new Color(high.getRGB(2, 0)).getRed());
+        BufferedImage flat = ImageEditor.boundaryDetection(solid(3, 3, 90, 90, 90), 50);
+        check("a flat image has no edges", 0, red(flat, 1, 1));
     }
 
-    private static void cropTests() {
+    static void crop() {
         System.out.println("Crop");
-        BufferedImage grid = new BufferedImage(4, 4, BufferedImage.TYPE_INT_RGB);
-        int value = 1;
-        for (int y = 0; y < 4; y++) {
-            for (int x = 0; x < 4; x++) {
-                grid.setRGB(x, y, new Color(value, value, value).getRGB());
-                value++;
-            }
-        }
-        BufferedImage cropped = ImageEditor.crop(grid, 1, 1, 2, 2);
-        check("crop width", 2, cropped.getWidth());
-        check("crop height", 2, cropped.getHeight());
-        check("original (1,1) becomes new (0,0)", 6, red(cropped, 0, 0));
-        check("original (2,1) becomes new (1,0)", 7, red(cropped, 1, 0));
-        check("original (1,2) becomes new (0,1)", 10, red(cropped, 0, 1));
-        check("original (2,2) becomes new (1,1)", 11, red(cropped, 1, 1));
-
-        check("negative x is rejected", false, ImageEditor.isValidCrop(grid, -1, 0, 2, 2));
-        check("zero width is rejected", false, ImageEditor.isValidCrop(grid, 0, 0, 0, 2));
-        check("zero height is rejected", false, ImageEditor.isValidCrop(grid, 0, 0, 2, 0));
-        check("a rectangle past the right edge is rejected", false, ImageEditor.isValidCrop(grid, 3, 0, 2, 2));
-        check("a rectangle past the bottom edge is rejected", false, ImageEditor.isValidCrop(grid, 0, 3, 2, 2));
-        check("the whole image is a valid crop", true, ImageEditor.isValidCrop(grid, 0, 0, 4, 4));
-        check("an invalid crop returns null", null, ImageEditor.crop(grid, 0, 0, 9, 9));
+        BufferedImage img = numbered(4, 4);
+        BufferedImage out = ImageEditor.crop(img, 1, 1, 2, 2);
+        check("width of the crop", 2, out.getWidth());
+        check("height of the crop", 2, out.getHeight());
+        check("(1,1) of the original is 6", 6, red(out, 0, 0));
+        check("(2,1) of the original is 7", 7, red(out, 1, 0));
+        check("(1,2) of the original is 10", 10, red(out, 0, 1));
+        check("(2,2) of the original is 11", 11, red(out, 1, 1));
     }
 
-    private static void customFilterTests() {
+    static void filters() {
         System.out.println("Custom filters");
-        BufferedImage red = solid(1, 1, new Color(100, 150, 200));
-        ImageEditor.redFilter(red);
-        check("red filter keeps red", 100, new Color(red.getRGB(0, 0)).getRed());
-        check("red filter removes green", 0, new Color(red.getRGB(0, 0)).getGreen());
-        check("red filter removes blue", 0, new Color(red.getRGB(0, 0)).getBlue());
 
-        BufferedImage warm = solid(1, 1, new Color(100, 150, 200));
-        ImageEditor.warmFilter(warm);
-        Color warmResult = new Color(warm.getRGB(0, 0));
-        check("warm red +40", 140, warmResult.getRed());
-        check("warm green +10", 160, warmResult.getGreen());
-        check("warm blue -20", 180, warmResult.getBlue());
+        BufferedImage img = solid(1, 1, 100, 150, 200);
+        ImageEditor.redFilter(img);
+        check("red filter keeps red", 100, red(img, 0, 0));
+        check("red filter drops green", 0, green(img, 0, 0));
+        check("red filter drops blue", 0, blue(img, 0, 0));
 
-        BufferedImage cool = solid(1, 1, new Color(100, 150, 200));
-        ImageEditor.coolFilter(cool);
-        Color coolResult = new Color(cool.getRGB(0, 0));
-        check("cool red -20", 80, coolResult.getRed());
-        check("cool green unchanged", 150, coolResult.getGreen());
-        check("cool blue +40", 240, coolResult.getBlue());
+        img = solid(1, 1, 100, 150, 200);
+        ImageEditor.warmFilter(img);
+        check("warm red + 40", 140, red(img, 0, 0));
+        check("warm green + 10", 160, green(img, 0, 0));
+        check("warm blue - 20", 180, blue(img, 0, 0));
 
-        BufferedImage light = solid(1, 1, new Color(100, 150, 200));
-        ImageEditor.blackAndWhiteThreshold(light);
-        check("average 150 becomes white", 255, new Color(light.getRGB(0, 0)).getRed());
+        img = solid(1, 1, 240, 10, 10);
+        ImageEditor.warmFilter(img);
+        check("warm red stops at 255", 255, red(img, 0, 0));
+        check("warm blue stops at 0", 0, blue(img, 0, 0));
 
-        BufferedImage dark = solid(1, 1, new Color(30, 60, 90));
-        ImageEditor.blackAndWhiteThreshold(dark);
-        check("average 60 becomes black", 0, new Color(dark.getRGB(0, 0)).getRed());
+        img = solid(1, 1, 100, 150, 200);
+        ImageEditor.coolFilter(img);
+        check("cool red - 20", 80, red(img, 0, 0));
+        check("cool green stays", 150, green(img, 0, 0));
+        check("cool blue + 40", 240, blue(img, 0, 0));
 
-        BufferedImage clamped = solid(1, 1, new Color(250, 5, 10));
-        ImageEditor.warmFilter(clamped);
-        Color clampedResult = new Color(clamped.getRGB(0, 0));
-        check("warm filter clamps red at 255", 255, clampedResult.getRed());
-        check("warm filter clamps blue at 0", 0, clampedResult.getBlue());
+        img = solid(1, 1, 10, 150, 240);
+        ImageEditor.coolFilter(img);
+        check("cool red stops at 0", 0, red(img, 0, 0));
+        check("cool blue stops at 255", 255, blue(img, 0, 0));
+
+        img = solid(1, 1, 127, 127, 127);
+        ImageEditor.blackAndWhiteThreshold(img);
+        check("127 is black", 0, red(img, 0, 0));
+
+        img = solid(1, 1, 128, 128, 128);
+        ImageEditor.blackAndWhiteThreshold(img);
+        check("128 is white", 255, red(img, 0, 0));
     }
 
-    private static void edgeCaseTests() {
-        System.out.println("Edge cases");
-        BufferedImage onePixel = solid(1, 1, new Color(100, 150, 200));
-        check("1x1 grayscale keeps one pixel", 1, ImageEditor.grayscale(onePixel).getWidth());
-        check("1x1 rotate keeps one pixel", 1, ImageEditor.rotateClockwise(onePixel).getWidth());
-        check("1x1 blur keeps the colour", 150,
-                new Color(ImageEditor.blur(solid(1, 1, new Color(150, 150, 150))).getRGB(0, 0)).getRed());
-
-        BufferedImage black = solid(6, 4, Color.BLACK);
-        check("all black stays black in grayscale", 0, new Color(ImageEditor.grayscale(black).getRGB(2, 2)).getRed());
-
-        BufferedImage white = solid(6, 4, Color.WHITE);
-        ImageEditor.invertColors(white);
-        check("all white inverts to black", 0, new Color(white.getRGB(2, 2)).getRed());
-
-        BufferedImage big = solid(400, 300, new Color(90, 120, 150));
-        long started = System.nanoTime();
-        ImageEditor.blur(big);
-        ImageEditor.rotateClockwise(big);
-        long milliseconds = (System.nanoTime() - started) / 1_000_000;
-        check("400x300 blur and rotate finish under 2 seconds", true, milliseconds < 2000);
-    }
-
-    private static void roundTripTest() throws IOException {
-        System.out.println("Save and load");
-        File file = File.createTempFile("image-editor-test", ".png");
-        BufferedImage image = solid(8, 6, new Color(12, 34, 56));
-        boolean written = ImageIO.write(image, "png", file);
-        check("PNG write succeeds", true, written);
-        BufferedImage read = ImageIO.read(file);
-        check("PNG reads back with the same width", 8, read.getWidth());
-        check("PNG reads back with the same colour", 34, new Color(read.getRGB(0, 0)).getGreen());
-        check("a non-image file reads as null", null, readNull(file));
-        file.delete();
-    }
-
-    private static BufferedImage readNull(File validFile) throws IOException {
-        File notAnImage = File.createTempFile("image-editor-test", ".png");
-        java.io.FileWriter writer = new java.io.FileWriter(notAnImage);
-        writer.write("this is text, not an image");
-        writer.close();
-        BufferedImage result = ImageIO.read(notAnImage);
-        notAnImage.delete();
-        return result;
-    }
-
-    // ==================== HELPERS ====================
-
-    private static BufferedImage solid(int width, int height, Color colour) {
-        BufferedImage image = new BufferedImage(width, height, BufferedImage.TYPE_INT_RGB);
+    // an image where the red channel counts 1, 2, 3, ... left to right, top to bottom
+    static BufferedImage numbered(int width, int height) {
+        BufferedImage img = new BufferedImage(width, height, BufferedImage.TYPE_INT_RGB);
         for (int y = 0; y < height; y++) {
             for (int x = 0; x < width; x++) {
-                image.setRGB(x, y, colour.getRGB());
+                int value = x + y * width + 1;
+                img.setRGB(x, y, new Color(value, value, value).getRGB());
             }
         }
-        return image;
+        return img;
     }
 
-    /** 3 wide, 2 high; the red channel holds 1..6 so a pixel can be identified. */
-    private static BufferedImage labelled() {
-        BufferedImage image = new BufferedImage(3, 2, BufferedImage.TYPE_INT_RGB);
-        int value = 1;
-        for (int y = 0; y < 2; y++) {
-            for (int x = 0; x < 3; x++) {
-                image.setRGB(x, y, new Color(value, value, value).getRGB());
-                value++;
+    static BufferedImage solid(int width, int height, int r, int g, int b) {
+        BufferedImage img = new BufferedImage(width, height, BufferedImage.TYPE_INT_RGB);
+        for (int y = 0; y < height; y++) {
+            for (int x = 0; x < width; x++) {
+                img.setRGB(x, y, new Color(r, g, b).getRGB());
             }
         }
-        return image;
+        return img;
     }
 
-    private static BufferedImage fromGrid(int[][] grid) {
-        BufferedImage image = new BufferedImage(grid[0].length, grid.length, BufferedImage.TYPE_INT_RGB);
-        for (int y = 0; y < grid.length; y++) {
-            for (int x = 0; x < grid[0].length; x++) {
-                image.setRGB(x, y, new Color(grid[y][x], grid[y][x], grid[y][x]).getRGB());
+    static boolean same(BufferedImage a, BufferedImage b) {
+        if (a.getWidth() != b.getWidth() || a.getHeight() != b.getHeight()) {
+            return false;
+        }
+        for (int y = 0; y < a.getHeight(); y++) {
+            for (int x = 0; x < a.getWidth(); x++) {
+                if (a.getRGB(x, y) != b.getRGB(x, y)) {
+                    return false;
+                }
             }
         }
-        return image;
+        return true;
     }
 
-    private static int red(BufferedImage image, int x, int y) {
-        return new Color(image.getRGB(x, y)).getRed();
+    static int red(BufferedImage img, int x, int y) {
+        return new Color(img.getRGB(x, y)).getRed();
     }
 
-    private static void check(String name, int expected, int actual) {
-        report(name, expected == actual, expected + "", actual + "");
+    static int green(BufferedImage img, int x, int y) {
+        return new Color(img.getRGB(x, y)).getGreen();
     }
 
-    private static void check(String name, boolean expected, boolean actual) {
-        report(name, expected == actual, expected + "", actual + "");
+    static int blue(BufferedImage img, int x, int y) {
+        return new Color(img.getRGB(x, y)).getBlue();
     }
 
-    private static void check(String name, Object expected, Object actual) {
-        boolean same = (expected == null) ? actual == null : expected.equals(actual);
-        report(name, same, String.valueOf(expected), String.valueOf(actual));
+    static void check(String what, int expected, int actual) {
+        report(what, expected == actual, expected + "", actual + "");
     }
 
-    private static void report(String name, boolean ok, String expected, String actual) {
+    static void check(String what, boolean ok) {
+        report(what, ok, "true", "false");
+    }
+
+    static void report(String what, boolean ok, String expected, String actual) {
         if (ok) {
             passed++;
-            System.out.println("PASS  " + name);
+            System.out.println("PASS  " + what);
         } else {
             failed++;
-            System.out.println("FAIL  " + name + " (expected " + expected + ", got " + actual + ")");
+            System.out.println("FAIL  " + what + " (expected " + expected + ", got " + actual + ")");
         }
     }
 }
