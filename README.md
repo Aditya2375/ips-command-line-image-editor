@@ -1,11 +1,10 @@
 # Command Line Image Editor
 
-IPS Session 16, Q1. A menu-driven image editor written in Java with
-`BufferedImage`, no external libraries.
+IPS Q1 project (Image Processing, Session 16). A menu-driven image editor
+written in Java with `BufferedImage`. No external libraries.
 
-Load an image from a path you type, then pick a numbered operation. The result of
-each edit becomes the input of the next one, and the image is only written to
-disk when you choose Save.
+You type the path of an image, then pick a numbered operation. Each edit becomes
+the input of the next one, and nothing is written to disk until you choose Save.
 
 ## Requirements
 
@@ -15,88 +14,102 @@ disk when you choose Save.
 ## Build and run
 
 ```
-javac -d build src/ImageEditor.java src/ImageFilters.java
+javac -d build ImageEditor.java
 java -cp build ImageEditor
 ```
 
 You can also pass the image path straight away:
 
 ```
-java -cp build ImageEditor test-images/input/photo.jpg
+java -cp build ImageEditor input.jpg
 ```
 
-The program prints the loaded image size and then the menu:
+The program asks for a path, prints the image size, then shows the menu:
 
 ```
-   1  Convert to grayscale
-   2  Rotate 90 degrees clockwise
-   3  Rotate 90 degrees anticlockwise
-   4  Adjust brightness
-   5  Invert the image
-   6  Blur
-   7  Crop
-   8  Boundary detection
-   9  Invert colours
-  10  Create your own filter
-  11  Exit
-  -- extra features, not in the assignment's list --
-  12  Save the current image
-  13  Flip horizontally
-  14  Flip vertically
+Main menu
+  1. Grayscale
+  2. Rotate Clockwise
+  3. Rotate Anti-clockwise
+  4. Brightness
+  5. Flip Image
+  6. Blur
+  7. Crop
+  8. Boundary Detection
+  9. Invert Colors
+ 10. Custom Filter
+ 11. Save Image
+ 12. Exit
 ```
 
-Items 1 to 11 are the assignment's menu in its own order. 12 to 14 are the extra
-features the class's slide deck adds (Save, Flip horizontally, Flip vertically);
-they sit after the assignment's list so the required numbering is untouched.
+These are the twelve operations in the class's own order and wording. Flip
+Image (5) asks for a direction, horizontal or vertical.
 
-Custom filter (10) offers three: Warm film, Sepia and Amber Nocturne.
+## What each operation does
+
+| # | Feature | Rule |
+| --- | --- | --- |
+| 1 | Grayscale | `gray = (r + g + b) / 3`, written back into all three channels |
+| 2 | Rotate Clockwise | new image `height x width`; `newX = height - 1 - y`, `newY = x` |
+| 3 | Rotate Anti-clockwise | new image `height x width`; `newX = y`, `newY = width - 1 - x` |
+| 4 | Brightness | `channel + value`, clamped to 0..255 |
+| 5 | Flip Image | horizontal: `newX = width - 1 - x`; vertical: `newY = height - 1 - y` |
+| 6 | Blur | average of the 3x3 neighbourhood, divided by the number of valid neighbours (9, 6 or 4) |
+| 7 | Crop | copy the rectangle out; the rectangle is checked against the image before anything is copied |
+| 8 | Boundary Detection | grayscale first, then white where the difference from the right or bottom neighbour is above the threshold, black elsewhere |
+| 9 | Invert Colors | `channel = 255 - channel` |
+| 10 | Custom Filter | four: red only, warm (red +40, green +10, blue -20), cool (red -20, blue +40), black and white threshold at 128 |
+| 11 | Save Image | writes the current image; PNG by default, JPEG/BMP/GIF if the path says so |
+| 12 | Exit | asks before dropping unsaved edits |
+
+Every colour channel result goes through `clamp(value, 0, 255)`.
 
 ## Files
 
 ```
-src/ImageEditor.java        menu, input validation, loading and saving
-src/ImageFilters.java       one static method per feature (the pixel work)
-tests/ImageEditorTest.java  63 checks over the operations and edge cases
-test-scenarios.sh           runs the eight test scenarios and the error cases
-test-images/input/          the input images
-test-images/output/         results written by the scenarios
+ImageEditor.java                 the whole editor: menu, validation, operations, saving
+ImageEditorTest.java             103 checks over the operations and edge cases
+test-scenarios.sh                runs the class's test scenarios and the error cases
+test-images/input/               the input images used by the tests
+test-images/output/              results and console logs written by the scenarios
 test-images/make_test_images.py  the script that generated the input images
-Report.pdf                  the written report
+input.jpg                        the sample input image
+output.jpg                       grayscale, then rotate clockwise, then blur
+Report.pdf                       the project report
 ```
-
-## How the operations work
-
-| Feature | Rule |
-| --- | --- |
-| Grayscale | `gray = (r + g + b) / 3`, written back into all three channels |
-| Rotate clockwise | new image `height x width`; `newX = height - 1 - y`, `newY = x` |
-| Rotate anticlockwise | new image `height x width`; `newX = y`, `newY = width - 1 - x` |
-| Brightness | `channel + value`, clamped to 0..255 |
-| Invert | `255 - channel` |
-| Blur | average of the 3x3 neighbourhood, divided by the number of valid neighbours (9, 6 or 4) |
-| Crop | copy the rectangle out, coordinates validated first |
-| Boundary detection | grayscale, then white where the difference from the right or bottom neighbour exceeds the threshold |
-| Invert colours | `255 - channel` (the assignment lists this separately from Invert) |
-| Own filter | three: Warm film, Sepia, Amber Nocturne |
 
 ## Tests
 
 ```
-javac -d build src/ImageEditor.java src/ImageFilters.java tests/ImageEditorTest.java
+javac -d build ImageEditor.java ImageEditorTest.java
 java -cp build ImageEditorTest
 ```
 
-Every check prints PASS or FAIL and the program exits non-zero if anything
-fails. `./test-scenarios.sh` runs the program itself on the eight test scenarios
-(square, rectangular, 1x1, all black, all white, large, invalid path, several
-edits in a row) plus the error cases, and writes every result into
-`test-images/output/`.
+Each check prints PASS or FAIL and the program exits non-zero if anything fails.
+The checks include the values worked out in class: grayscale of `(255,100,45)` is
+133, the blur of the sample 3x3 block is 36 / 57 / 40, crop of the sample
+rectangle gives 6 / 7 / 10 / 11, invert of `(100,150,200)` is `(155,105,55)`, and
+clamping of -20 / 300 gives 0 / 255.
+
+`./test-scenarios.sh` drives the real program through the scenarios the class
+lists (square image, rectangular image, 1x1 image, all black, all white, large
+image, invalid path, several edits in a row), one run per feature, and the error
+cases. It writes each result and its console log into `test-images/output/` and
+exits non-zero if any run fails. Set `JAVAC` and `JAVA` to use another JDK.
 
 ## Notes
 
-- Images are loaded with `ImageIO.read`, which returns `null` when the file is
-  not a decodable image. That `null` check is the "invalid image" path.
-- Nothing is saved until you choose 12, so several edits can be chained before
-  anything is written.
-- Results are saved as PNG by default (lossless, so a second edit does not
-  re-compress the pixels); a `.jpg` path saves a JPEG instead.
+- Images are loaded with `ImageIO.read`, which returns `null` for a file that is
+  not a decodable image. That `null` check is the invalid-image path, and a path
+  that is missing or is a folder is reported before reading.
+- Bad input never ends the program: a non-number, an out-of-range number, a
+  crop rectangle outside the image, or a brightness value outside -255..255 is
+  reported and the menu comes back.
+- Saving to PNG is the default because it is lossless, so a second edit does not
+  re-compress the pixels.
+- Anything you type in quotes (`"my photo.jpg"`) has the quotes stripped, so a
+  path with spaces works.
+
+## Licence
+
+MIT. See `LICENSE`.
